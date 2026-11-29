@@ -33,7 +33,8 @@ Este documento constituye el **Backlog Maestro Único Vigente** del ecosistema *
 | **[BKL-23]** | Planillas Oficiales de Donación (Refrigerio y Transporte BUMAN-D) con Alternancia Con/Sin Firma y Firmantes Institucionales | Web y Backend | `[x] Completado` |
 | **[BKL-24]** | Estabilización Crítica End-to-End: Renderizado Móvil `410x820`, Exclusión de Escuela de Líderes en Pasajes, Lecturas PDF/Enlaces y Reporte PDF Consolidado (`2820 tramos`) | Web, Backend y Móvil | `[x] Completado` |
 | **[BKL-27]** | Preparación Vercel (Puppeteer Dual, Almacenamiento Dual R2/Local, Supabase SSL, Perfiles `.env`), Pago de Pasajes con/sin Multas, Excel OOXML `.xlsx` (`exceljs`) y Corrección Visual Web | Web y Backend | `[x] Completado` |
-| **[BKL-28]** | Prototipo Temporal GPS C++ — Captura de Recorridos Offline/Online Pre-Login y Mapa Segmentado en Administración | Móvil, Backend y Web | `[x] Completado (En Prueba)` |
+| **[BKL-28]** | Prototipo Temporal GPS C++ — Captura de Recorridos Offline/Online Pre-Login y Mapa Segmentado en Administración | Móvil, Backend y Web | `[x] Retirado (Eliminado en BKL-29)` |
+| **[BKL-29]** | Eventos `"Otro"`, Combobox Buscable en Reportes, Horarios 2do Semestre + Sábado, Filtros de Seguimiento, Google Maps en Diálogos, Retiro `Semestre I - 2026` + Shadcn Select, GPS Automático en Asistencia, Pasajes 2 Puntos y Retiro `GPS C++` | Backend, Web y Móvil | `[x] Completado` |
 
 ---
 
@@ -399,8 +400,8 @@ Este documento constituye el **Backlog Maestro Único Vigente** del ecosistema *
 
 ---
 
-### [BKL-28] [x] Completado (En Prueba) - Prototipo Temporal GPS C++: Captura de Recorridos Offline/Online Pre-Login y Mapa Segmentado en Administración
-- **Estado**: `[x] Completado (En Prueba)` — **Funcionalidad Temporal de Prueba**
+### [BKL-28] [x] Retirado (Eliminado en BKL-29) - Prototipo Temporal GPS C++: Captura de Recorridos Offline/Online Pre-Login y Mapa Segmentado en Administración
+- **Estado**: `[x] Retirado` — Eliminado completamente en **[BKL-29]** conforme a la nueva decisión operativa.
 - **Ámbito**: Móvil, Backend y Web (`bumand-movil`, `bumand-backend`, `bumand-frontend`)
 - **Propósito de la Prueba**:
   - Validar en campo el registro continuo de recorridos GPS sin depender de señal continua (funcionamiento offline u online), permitiendo realizar pruebas rápidas desde el móvil antes del inicio de sesión (sin estudiante ni middleware de autenticación) y visualizar cada tramo/pedazo conectado en el panel de Administración Web.
@@ -422,3 +423,25 @@ Este documento constituye el **Backlog Maestro Único Vigente** del ecosistema *
     1. **Regla de frecuencia diaria**: Limitar el registro oficial a **una vez al día** (con reglas de tramo ida/vuelta y horario operativo institucional).
     2. **Seguridad y Autenticación**: Eliminar el botón pre-login y el endpoint público sin middleware, exigiendo JWT válido, perfil de `becario` verificado y relación directa con su `SolicitudPasajes`.
     3. **Reglas de Negocio Vigentes**: Integrar validación con geocercas de sedes/eventos, catálogo oficial de paradas, cálculo de reembolso del `80%`, exclusión de `Escuela de Líderes` y demás reglas operativas adicionales que se definan tras la evaluación.
+
+
+---
+
+### [BKL-29] [x] Completado - Ajustes Operativos Integrales (Imágenes 1–9 y Audios 28/11/2026)
+- **Estado**: `[x] Completado`
+- **Ámbito**: Backend (`bumand-backend`), Web (`bumand-frontend`) y Móvil (`bumand-movil`)
+- **Detalle**:
+  - **Eventos con tipo `"Otro"` y especificación libre**: Opción `"Otro"` + campo obligatorio `"Especificar tipo de evento *"` en `gestion-eventos.tsx`; DTO/servicio/entidad de `eventos` abiertos para texto libre (`<= 50` chars) y renderizado seguro en `eventos-pantalla.dart`.
+  - **Combobox buscable en Reportes**: `Combobox` basado en `@base-ui/react/popover` con filtrado instantáneo insensible a tildes desde 1 letra por nombre, CI o carrera en `visor-reportes-pdf.tsx`.
+  - **Seguimiento Semanal por actividad**: En `panel-control-vista.tsx` (y respaldo PDF `generador-pdf-cliente.ts`), la columna `Horario de Apoyo Asignado` muestra `"Todos los viernes 14:30"` para `Escuela de Líderes (Viernes)` y queda en blanco (`""`) para `Acciones de Servicio`.
+  - **Google Maps en TODOS los diálogos con coordenadas**: Integrado `SelectorUbicacionGoogleMaps` con marcador arrastrable, buscador, círculo de geocerca y sincronización bidireccional en los 4 diálogos pendientes (`gestion-eventos.tsx` x3 y `auditoria-asistencia.tsx` x1) junto a `mapa-lugares-practica.tsx`.
+  - **Retiro de `Semestre I - 2026` (`1/2026`) y migración a Shadcn `<Select>`**: Excluido `Semestre I - 2026` en semillas, catálogos/servicios de evaluaciones y vistas Web (manteniendo `Semestre II - 2026` vigente sin romper FKs `ON DELETE RESTRICT`), y reemplazados todos los `<select>` HTML nativos restantes en `bumand-frontend/src/` por `<Select>` de shadcn/ui.
+  - **Horarios actualizados 2do Semestre 2026 (23 becarios) + Sábado**: Actualizada la nómina completa en `semilla-datos.constantes.ts` (incluyendo Joselin Wara Huanca con Sábado `08:30 - 10:00` y Edgar Elías Alarcón sin turnos fijos), sincronización idempotente `sincronizarHorariosOficiales2doSemestre()` en `semilla.servicio.ts`, y soporte completo de `Sábado` en `panel-control-vista.tsx` y `asistencia.servicio.ts`.
+  - **Retiro de `GPS C++`, Pasajes de 2 puntos y GPS Automático en Asistencia**:
+    - Eliminado por completo el módulo temporal `recorridos-gps-prueba` / `GPS C++` y `logo-gps-cpp.svg` en Backend, Web y Móvil.
+    - En `declarar-recorrido-pantalla.dart` y `registro-recorrido.tsx`, simplificado a **Punto Inicial** + **Punto Final** con GPS y campo de texto opcional para tramo intermedio sin GPS ni internet.
+    - En `radar_geocerca_widget.dart` y `asistencia-pantalla.dart`, eliminado el botón manual `↻`, añadido stream GPS continuo, `WidgetsBindingObserver` (`resumed`), cambio de pestaña limpio y captura fresca anti-obsolescencia (`> 8 s` o fuera de rango) al marcar ingreso/salida.
+- **Verificaciones finales**:
+  - Backend: `npm run compilar` (exit `0`), `npm run compilar:vercel` (exit `0`), `npx jest eventos pasajes asistencia evaluaciones pdf` (`8 suites, 145/145 passed`).
+  - Frontend: `npx tsc --noEmit` y `npm run compilar` (exit `0`, Next.js 16.3.6 Turbopack).
+  - Móvil: `flutter analyze` (`No issues found!`, exit `0`); tests de pasajes, asistencia Req 8C y eventos (`66/66 passed`).
