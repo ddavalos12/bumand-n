@@ -35,6 +35,7 @@ Este documento constituye el **Backlog Maestro Único Vigente** del ecosistema *
 | **[BKL-27]** | Preparación Vercel (Puppeteer Dual, Almacenamiento Dual R2/Local, Supabase SSL, Perfiles `.env`), Pago de Pasajes con/sin Multas, Excel OOXML `.xlsx` (`exceljs`) y Corrección Visual Web | Web y Backend | `[x] Completado` |
 | **[BKL-28]** | Prototipo Temporal GPS C++ — Captura de Recorridos Offline/Online Pre-Login y Mapa Segmentado en Administración | Móvil, Backend y Web | `[x] Retirado (Eliminado en BKL-29)` |
 | **[BKL-29]** | Eventos `"Otro"`, Combobox Buscable en Reportes, Horarios 2do Semestre + Sábado, Filtros de Seguimiento, Google Maps en Diálogos, Retiro `Semestre I - 2026` + Shadcn Select, GPS Automático en Asistencia, Pasajes 2 Puntos y Retiro `GPS C++` | Backend, Web y Móvil | `[x] Completado` |
+| **[BKL-30]** | Formulario Directo QR del Mentor (`/evaluar-mentor`) y Registro Único Simplificado de Pasajes (`Ida y vuelta` por defecto, Salida libre, Tramo intermedio y Llegada con GPS) | Backend, Web y Móvil | `[x] Completado` |
 
 ---
 
@@ -445,3 +446,17 @@ Este documento constituye el **Backlog Maestro Único Vigente** del ecosistema *
   - Backend: `npm run compilar` (exit `0`), `npm run compilar:vercel` (exit `0`), `npx jest eventos pasajes asistencia evaluaciones pdf` (`8 suites, 145/145 passed`).
   - Frontend: `npx tsc --noEmit` y `npm run compilar` (exit `0`, Next.js 16.3.6 Turbopack).
   - Móvil: `flutter analyze` (`No issues found!`, exit `0`); tests de pasajes, asistencia Req 8C y eventos (`66/66 passed`).
+
+### [BKL-30] [x] Completado - Formulario Directo QR del Mentor y Registro Único Simplificado de Pasajes (Backend, Web y Móvil)
+- **Evaluación del Mentor vía QR (`/evaluar-mentor`) sin pantalla intermedia ni pérdida de redirección**:
+  - Backend (`bumand-backend/src/modulos/evaluaciones/evaluaciones.servicio.ts`): en `validarQrMentor` y `procesarReceptorMentorQr` se habilitó el rol `mentor` (`esRolMentor(usuario.rol)`) además de `ADMINISTRADOR`, y `validarQrMentor` ahora devuelve `periodo_id` efectivo para precargar el contexto del formulario.
+  - Web (`bumand-frontend/src/contextos/autenticacion-contexto.tsx`, `src/app/inicio-sesion/page.tsx`, `src/lib/cliente-api.ts`): `iniciarSesion` y `cerrarSesion` aceptan `ruta_destino?: string` para respetar `?redirect=...` tras iniciar sesión en lugar de forzar `"/"`, y las redirecciones por ausencia de token o error `401` preservan ruta + query string completa (`?becario_id=...&token=...`).
+  - Web (`bumand-frontend/src/components/evaluaciones/formulario-mentor-modal.tsx` y `src/app/evaluar-mentor/page.tsx`): se extrajo `FormularioMentorContenido` reutilizable con `modo_pagina?: boolean` para renderizar directamente el cuestionario completo (18 preguntas escala 1–10 + 3 abiertas) al abrir el link QR con sesión de Mentor/Admin, eliminando la tarjeta intermedia (`Abrir Formulario de Evaluación` / `Ir al Panel`) y el `<Dialog>`, alineando el payload JSON al `ReceptorMentorQrDto` (`nombre_mentor`, `pregunta_19_apoyo`/`puntaje_19`, `pregunta_20_destacado`/`puntaje_20`, `pregunta_21_sugerencias`/`puntaje_21`, `token`) y permitiendo cambiar de cuenta si está logueado como becario.
+- **Registro Único Simplificado de Pasajes (Móvil y Web)**:
+  - Móvil (`bumand-movil/lib/modulos/pasajes/pantallas/declarar-recorrido-pantalla.dart`) y Web (`bumand-frontend/src/components/pasajes/registro-recorrido.tsx`): reemplazado el flujo de 2 pasos/pestañas por un único formulario (`Ida y vuelta` reflejado en reversa por defecto, selector `Solo ida` y expansión opcional `"Otra ruta"`).
+  - Salida / Origen libre sin GPS obligatorio (con botón GPS opcional), campo de tramo intermedio / transbordo sin GPS, y prioridad de **GPS en Llegada / Oficina** con auto-detección al abrir, botón de 1 toque (`Marcar llegada con GPS`), preservación de coordenadas al editar la etiqueta y envío conjunto de `ida` y `vuelta` en un solo clic (incluyendo `hora_llegada` en `detalle_tramos_json`).
+  - Tests móviles actualizados en `declarar-recorrido-pantalla_test.dart`, `declarar-recorrido-pantalla_paradas_test.dart` y `declarar-pasajes-pestana_test.dart`.
+- **Verificaciones BKL-30**:
+  - Backend: `npm run compilar` (exit `0`), `npm run compilar:vercel` (exit `0`), `npx jest evaluaciones pasajes` (`3 suites, 79/79 passed`).
+  - Frontend: `npx tsc --noEmit` y `npm run compilar` (exit `0`, Next.js 16.3.6 Turbopack, `6/6` rutas); `npx eslint src/app/evaluar-mentor/page.tsx src/components/pasajes/registro-recorrido.tsx` (`0 errors, 0 warnings`).
+  - Móvil: `flutter analyze` (`No issues found!`); `flutter test` sobre `recorrido-multimodal_test.dart`, `declarar-pasajes-pestana_test.dart`, `declarar-recorrido-pantalla_test.dart`, `declarar-recorrido-pantalla_paradas_test.dart` e `historial-paradas-pantalla_test.dart` (`7/7 passed`).
